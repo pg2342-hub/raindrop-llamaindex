@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- demo-chrome --><meta name="theme-color" content="#ffffff"><link rel="icon" href="https://pranavgudise.dev/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://pranavgudise.dev/kit/demo.css"><!-- /demo-chrome -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>raindrop-llamaindex: LlamaIndex agent runs as Raindrop events</title>
+<meta name="description" content="A LlamaIndex connector for Raindrop. 24 live agent runs, each captured as one event with its tool calls, errors, timing and tokens.">
+<style>
+:root{--card:#f7f7f5;--t1:#2f6f6a;--t2:#c08a2c;--t3:#6a5a9e}
+main{max-width:1240px;margin:0 auto;padding:40px 28px 64px;font-family:var(--sans,system-ui,sans-serif);color:var(--ink,#1a1a1a)}
+.head h1{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:clamp(28px,3.4vw,42px);line-height:1.12;margin:0 0 14px;max-width:22ch}
+.lead{font-size:17px;line-height:1.55;color:var(--ink-2,#444);max-width:68ch;margin:0 0 28px}
+.board{border:1px solid var(--rule,#d9d9d4);border-radius:10px;padding:22px;margin-bottom:40px;background:var(--paper,#fff)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid var(--rule-soft,#ececE8);padding-bottom:18px;margin-bottom:18px}
+.kpi{padding:0 16px;border-left:1px solid var(--rule-soft,#ecece8)}
+.kpi:first-child{border-left:0;padding-left:0}
+.kpi b{display:block;font-family:var(--serif,Georgia,serif);font-weight:500;font-size:30px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--ink-2,#555);line-height:1.35;display:block;margin-top:4px}
+.bar-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--rule,#d9d9d4);border-radius:999px;padding:3px}
+.seg button{all:unset;cursor:pointer;font-size:13px;padding:6px 14px;border-radius:999px;color:var(--ink-2,#444)}
+.seg button[aria-checked=true]{background:var(--ink,#1a1a1a);color:var(--paper,#fff)}
+.seg button:focus-visible{outline:2px solid var(--green,#2f7d4f);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink-2,#555)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw-err{background:repeating-linear-gradient(135deg,#1a1a1a 0 2px,#fff 2px 4px);border:1px solid #1a1a1a}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
+.runs{display:flex;flex-direction:column;gap:3px}
+.run{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr) 52px;align-items:center;gap:10px;padding:5px 8px;border-radius:6px;font-size:12px}
+.run:hover{background:var(--card)}
+.run[aria-pressed=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--ink,#1a1a1a)}
+.run:focus-visible{outline:2px solid var(--green,#2f7d4f)}
+.run .id{font-family:var(--mono,ui-monospace,monospace);color:var(--ink-2,#555)}
+.run .ms{font-family:var(--mono,ui-monospace,monospace);color:var(--ink-2,#555);text-align:right}
+.track{position:relative;height:14px;background:linear-gradient(90deg,var(--rule-soft,#ecece8) 0 0) no-repeat;border-radius:3px}
+.track .dur{position:absolute;left:0;top:6px;height:2px;background:var(--rule,#cfcfca)}
+.track .seg-t{position:absolute;top:0;height:14px;border-radius:2px;min-width:4px}
+.run.dim{opacity:.28}
+.detail{background:var(--card);border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.5;min-width:0}
+.detail h3{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:20px;margin:0 0 4px}
+.detail .meta{font-size:12px;color:var(--ink-2,#555);margin-bottom:12px;font-family:var(--mono,ui-monospace,monospace)}
+.detail .ans{white-space:pre-wrap;background:var(--paper,#fff);border:1px solid var(--rule-soft,#ecece8);border-radius:8px;padding:12px 14px;max-height:220px;overflow:auto;font-size:13.5px}
+.detail table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
+.detail td,.detail th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule-soft,#e4e4df);vertical-align:top}
+.detail th{font-weight:600;color:var(--ink-2,#555)}
+.detail code{font-family:var(--mono,ui-monospace,monospace);font-size:12px;word-break:break-word}
+.st{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.st.ok{color:var(--green,#2f7d4f)}
+.st.err{color:#fff;background:var(--ink,#1a1a1a);border-color:var(--ink,#1a1a1a)}
+.props{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.props span{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;background:var(--paper,#fff);border:1px solid var(--rule-soft,#e4e4df);border-radius:4px;padding:2px 6px}
+details summary{cursor:pointer;font-size:13px;color:var(--ink-2,#444)}
+details pre{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;background:var(--paper,#fff);border:1px solid var(--rule-soft,#e4e4df);border-radius:8px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:48px}
+.layout h2{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:26px;margin:0 0 10px}
+.layout section{margin-bottom:44px}
+.layout p{line-height:1.6;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border-radius:10px;padding:16px;font-size:14px;line-height:1.5;border-top:5px solid transparent;border-image:repeating-linear-gradient(135deg,#1a1a1a 0 3px,#f7f7f5 3px 6px) 5 0 0 0}
+.card.flag{border-image:none;border-top-color:var(--green,#2f7d4f)}
+.card q{display:block;font-family:var(--serif,Georgia,serif);font-size:16px;margin-bottom:8px;quotes:none}
+.card .what{font-family:var(--mono,ui-monospace,monospace);font-size:12px;color:var(--ink-2,#555);margin-bottom:8px}
+.card button{all:unset;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+table.map{width:100%;border-collapse:collapse;font-size:14px}
+table.map td,table.map th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule-soft,#e4e4df);vertical-align:top}
+table.map th{font-size:13px;color:var(--ink-2,#555);font-weight:600}
+table.map code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
+ul.tests{padding-left:18px;line-height:1.7;margin:0}
+.side{font-size:14px;line-height:1.55}
+.side h4{font-size:13px;font-weight:600;margin:0 0 6px}
+.side > div{border-top:1px solid var(--rule,#d9d9d4);padding:14px 0 18px}
+.side pre{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;background:var(--card);padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0}
+.side a.gh{display:inline-block;border:1px solid var(--ink,#1a1a1a);border-radius:999px;padding:6px 14px;text-decoration:none;color:inherit;font-size:13px}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}.layout{grid-template-columns:1fr;gap:12px}.cards{grid-template-columns:1fr}}
+@media (max-width:700px){main{padding:28px 16px 48px}.kpis{grid-template-columns:repeat(2,1fr);row-gap:16px}.kpi{border-left:0;padding:0}.run{grid-template-columns:52px minmax(0,1fr) 44px;gap:8px}.board{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<!-- demo-chrome --><header class="demo-top"><a class="demo-brand" href="https://pranavgudise.dev/"><svg class="demo-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><g class="n"><path class="f" d="M15.5 8.5 L 13.4 13.4 L 8.5 15.5 L 10.6 10.6 Z"/></g><circle class="p" cx="12" cy="12" r=".7"/></svg><span>Pranav Gudise</span></a><a class="pill" href="https://github.com/pg2342-hub/raindrop-llamaindex">Code on GitHub</a></header><!-- /demo-chrome -->
+
+<main>
+<div class="head">
+<h1 id="h1"></h1>
+<p class="lead" id="lead"></p>
+</div>
+
+<section class="board" id="board" aria-label="Recorded runs">
+<div class="kpis" id="kpis"></div>
+<div class="bar-top">
+<div class="seg" role="radiogroup" aria-label="Filter runs" id="seg">
+<button role="radio" aria-checked="true" data-f="all">All runs</button>
+<button role="radio" aria-checked="false" data-f="err">Tool errors</button>
+<button role="radio" aria-checked="false" data-f="multi">Two or more tools</button>
+</div>
+<div class="legend" id="legend"></div>
+</div>
+<div class="grid">
+<div class="runs" id="runs" aria-label="One row per run. The bar is the run's length, the blocks are its tool calls."></div>
+<div class="detail" id="detail" aria-live="polite"></div>
+</div>
+</section>
+
+<div class="layout">
+<div class="content">
+<section id="errors">
+<h2 id="errHead"></h2>
+<p id="errLead"></p>
+<div class="cards" id="errCards"></div>
+</section>
+
+<section id="quiet">
+<h2>The one a tool error would miss</h2>
+<p id="quietText"></p>
+</section>
+
+<section id="carries">
+<h2>What each event carries</h2>
+<table class="map">
+<thead><tr><th>Raindrop field</th><th>Taken from LlamaIndex</th></tr></thead>
+<tbody>
+<tr><td><code>input</code></td><td>the <code>user_msg</code> passed to <code>agent.run()</code></td></tr>
+<tr><td><code>output</code></td><td>the final <code>AgentOutput</code> response on the workflow's stop event</td></tr>
+<tr><td><code>model</code></td><td>the LLM's <code>metadata.model_name</code>, read when its chat span opens</td></tr>
+<tr><td><code>tool_calls[]</code></td><td>each <code>call_tool</code> step: name, arguments, output, error flag, start and end time</td></tr>
+<tr><td><code>user_id</code>, <code>convo_id</code>, <code>event</code></td><td><code>raindrop_context(...)</code> around the run, or defaults from <code>setup_llamaindex()</code></td></tr>
+<tr><td><code>properties</code></td><td>LLM calls, tool calls, tool errors, input and output tokens, duration, and which agent answered in a multi-agent workflow</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="setup">
+<h2>Setup</h2>
+<p>It hooks LlamaIndex's instrumentation dispatcher, the hook LlamaIndex recommends for observability, so <code>FunctionAgent</code>, <code>ReActAgent</code> and multi-agent <code>AgentWorkflow</code> runs are captured without touching agent code. A failure inside the handler is caught and never breaks the agent.</p>
+<details open><summary>Two lines around an existing agent</summary>
+<pre>from raindrop_llamaindex import setup_llamaindex, raindrop_context
+
+rd = setup_llamaindex()          # reads RAINDROP_WRITE_KEY
+
+with raindrop_context(user_id="u_123", convo_id="chat_42"):
+    response = await agent.run(user_msg="Is httpx safe to upgrade?")
+
+rd.shutdown()</pre></details>
+</section>
+
+<section id="tests">
+<h2>How it is tested</h2>
+<ul class="tests" id="testList">
+<li>One event per run, with every tool call, against LlamaIndex's mock function-calling LLM</li>
+<li>A failing tool is marked as an error with its message</li>
+<li>A run with no tools still sends one clean event</li>
+<li>Concurrent runs stay separate (no tool calls leak between events)</li>
+<li>Multi-agent workflows report the agent that answered</li>
+<li>Context properties merge with the run's own</li>
+<li>The payload validates against the real Raindrop SDK's event model</li>
+<li>One-call setup applies its defaults and shuts the client down</li>
+</ul>
+</section>
+</div>
+
+<aside class="side">
+<div><h4>Data note</h4><p id="dataNote"></p></div>
+<div><h4>Run it yourself</h4>
+<pre>pip install -e . llama-index-llms-anthropic
+export ANTHROPIC_API_KEY=...  RAINDROP_WRITE_KEY=...
+python scripts/run_demo.py --out runs/demo
+python scripts/build_page.py</pre>
+<p style="font-size:13px;margin-top:8px">No Raindrop key? <code>--dry-run</code> records the events locally without sending them.</p></div>
+<div><h4>Code on GitHub</h4><a class="gh" href="https://github.com/pg2342-hub/raindrop-llamaindex">pg2342-hub/raindrop-llamaindex</a></div>
+</aside>
+</div>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const TOOLC = {};
+const PALETTE = ["var(--t1)","var(--t2)","var(--t3)"];
+D.tools.forEach((t,i)=>TOOLC[t]=PALETTE[i%PALETTE.length]);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n.toLocaleString("en-US");
+const plain = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\[([^\]]+)\]\(([^)]+)\)/g,"$1");
+
+const S = D.summary;
+$("h1").textContent = `${S.runs} agent runs, ${S.events} Raindrop events, every tool call accounted for`;
+$("lead").textContent = `A small LlamaIndex agent answered ${S.runs} questions about Python packages with live PyPI and GitHub lookups. This connector turned each run into one Raindrop event holding the question, the answer, the model, each tool call with its timing and any error, and the token counts. The agent's code did not change.`;
+$("kpis").innerHTML = [
+  [`${S.events}/${S.runs}`,"runs captured as events"],
+  [fmt(S.tool_calls),"tool calls, each with arguments, result and timing"],
+  [S.tool_errors,`tool errors, all marked as errors in Raindrop`],
+  [`$${S.cost.toFixed(2)}`,`model cost for all ${S.runs} runs`],
+  [S.handler_failures,"runs broken by the connector"]
+].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+$("legend").innerHTML = D.tools.map(t=>`<span><i style="background:${TOOLC[t]}"></i>${esc(t)}</span>`).join("")+`<span><i class="sw-err"></i>tool error</span>`;
+
+const maxMs = Math.max(...D.runs.map(r=>r.duration_ms));
+let filter="all", sel=D.runs.findIndex(r=>r.tool_errors>0); if(sel<0) sel=0;
+const keep = r => filter==="all" || (filter==="err" ? r.tool_errors>0 : r.tool_calls.length>1);
+
+function renderRuns(){
+  $("runs").innerHTML = D.runs.map((r,i)=>{
+    const segs = r.tool_calls.map(c=>{
+      const l = 100*c.offset_ms/maxMs, w = Math.max(100*c.ms/maxMs,0.8);
+      const bg = c.status==="error" ? "repeating-linear-gradient(135deg,#1a1a1a 0 2px,#fff 2px 4px);border:1px solid #1a1a1a" : TOOLC[c.name];
+      return `<span class="seg-t" style="left:${l}%;width:${w}%;background:${bg}" title="${esc(c.name)} ${c.ms} ms${c.status==="error"?" (error)":""}"></span>`;
+    }).join("");
+    return `<button class="run${keep(r)?"":" dim"}" aria-pressed="${i===sel}" data-i="${i}" aria-label="${esc(r.convo_id)}: ${esc(r.input)}">
+      <span class="id">${esc(r.convo_id)}</span>
+      <span class="track"><span class="dur" style="width:${100*r.duration_ms/maxMs}%"></span>${segs}</span>
+      <span class="ms">${(r.duration_ms/1000).toFixed(1)}s</span></button>`;
+  }).join("");
+}
+function renderDetail(){
+  const r = D.runs[sel];
+  const rows = r.tool_calls.map(c=>`<tr><td><code>${esc(c.name)}</code></td><td><code>${esc(JSON.stringify(c.arguments))}</code></td><td>${c.status==="error"?`<span class="st err">error</span>`:`<span class="st ok">ok</span>`}</td><td>${c.ms} ms</td></tr>${c.error?`<tr><td></td><td colspan="3"><code>${esc(c.error)}</code></td></tr>`:""}`).join("");
+  const p = r.properties;
+  $("detail").innerHTML = `<h3>${esc(r.input)}</h3>
+    <div class="meta">${esc(r.convo_id)} · user ${esc(r.user_id)} · ${esc(r.model)} · ${esc(r.timestamp.slice(11,19))} UTC</div>
+    <div class="ans">${plain(r.output)}</div>
+    <table><thead><tr><th>Tool</th><th>Arguments</th><th>Status</th><th>Time</th></tr></thead><tbody>${rows||`<tr><td colspan="4">No tool calls</td></tr>`}</tbody></table>
+    <div class="props">${Object.entries(p).map(([k,v])=>`<span>${esc(k)}: ${esc(v)}</span>`).join("")}</div>
+    <details><summary>The event as the connector handed it to the Raindrop SDK</summary><pre>${esc(JSON.stringify(r.raw,null,2))}</pre></details>`;
+}
+function pick(i){ sel=i; renderRuns(); renderDetail(); }
+$("runs").addEventListener("click",e=>{const b=e.target.closest(".run"); if(b) pick(+b.dataset.i);});
+const segBtns=[...$("seg").querySelectorAll("button")];
+segBtns.forEach((b,k)=>{
+  b.addEventListener("click",()=>{filter=b.dataset.f;segBtns.forEach(x=>x.setAttribute("aria-checked",x===b));renderRuns();});
+  b.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=segBtns[(k+(e.key==="ArrowRight"?1:segBtns.length-1))%segBtns.length];n.focus();n.click();}});
+});
+
+const W=["No","One","Two","Three","Four","Five","Six"];
+$("errHead").textContent = `${W[D.errors.length]||D.errors.length} tool call${D.errors.length===1?"":"s"} failed. Here is what the agent did next.`;
+$("errLead").textContent = `Each failed lookup reached Raindrop as a tool call with status error and the API's message, inside the same event as the answer. That is what lets a team ask which tools fail, for which users, and whether the agent's reply still held up.`;
+$("errCards").innerHTML = D.errors.map(e=>`<div class="card"><q>${esc(e.input)}</q><div class="what">${esc(e.tool)}: ${esc(e.error)}</div><p style="margin:0 0 10px">${esc(e.note)}</p><button data-i="${e.index}">Open ${esc(e.convo_id)}</button></div>`).join("");
+$("errCards").addEventListener("click",e=>{const b=e.target.closest("button"); if(b){pick(+b.dataset.i); $("board").scrollIntoView({behavior:"smooth"});}});
+const Q = D.quiet;
+$("quietText").innerHTML = Q ? `In <a href="#board" data-i="${Q.index}" id="qlink">${esc(Q.convo_id)}</a> someone asked about <code>${esc(Q.term)}</code>. Every lookup succeeded, so nothing in the run is an error. The agent still noticed the name swaps two letters of a popular package and warned against installing it. Tool status can't see that. A Raindrop signal on the answer text can, which is why the connector sends the full answer and not only the trace.` : "";
+const ql=$("qlink"); if(ql) ql.addEventListener("click",e=>{e.preventDefault();pick(+ql.dataset.i);$("board").scrollIntoView({behavior:"smooth"});});
+$("dataNote").textContent = `Questions were written for this demo. Every answer comes from live PyPI JSON API and GitHub REST API calls made on ${D.run_date}. Model ${D.model} through LlamaIndex's Anthropic integration, ${fmt(S.input_tokens)} input and ${fmt(S.output_tokens)} output tokens in total. The page is built from runs/demo/events.jsonl, the exact payloads sent to Raindrop.`;
+renderRuns(); renderDetail();
+</script>
+<!-- demo-chrome --><footer class="demo-foot"><span>A working build by <a href="https://pranavgudise.dev/">Pranav Gudise</a>. Synthetic or public data only.</span><a href="https://github.com/pg2342-hub/raindrop-llamaindex">github.com/pg2342-hub/raindrop-llamaindex</a></footer><!-- /demo-chrome -->
+</body>
+</html>
