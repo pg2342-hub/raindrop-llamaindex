@@ -1,0 +1,30 @@
+# raindrop-llamaindex
+
+Send LlamaIndex agent and workflow runs to Raindrop, the monitoring platform for AI agents. Two lines turn every `agent.run(...)` into one Raindrop event with the user's message, the final answer, the model, every tool call (arguments, result, error, timing), token counts, and the agent that answered.
+
+```python
+from raindrop import Raindrop
+from raindrop_llamaindex import instrument, raindrop_context
+
+instrument(Raindrop(api_key=os.environ["RAINDROP_WRITE_KEY"]))
+
+with raindrop_context(user_id="u_123", convo_id="chat_42"):
+    response = await agent.run(user_msg="Is httpx safe to upgrade?")
+```
+
+It hooks LlamaIndex's `instrumentation` dispatcher (the API LlamaIndex recommends for observability since 0.10.20), so it works for `FunctionAgent`, `ReActAgent`, `CodeActAgent` and multi-agent `AgentWorkflow` without changing agent code. Tool failures show up as tool errors in Raindrop. A failure inside the handler never breaks the agent.
+
+## What each event carries
+
+| Raindrop field | From LlamaIndex |
+|---|---|
+| `input` | `user_msg` passed to `.run()` |
+| `output` | the final `AgentOutput` response |
+| `model` | the LLM's `metadata.model_name` |
+| `tool_calls[]` | each `call_tool` step: name, kwargs, output, `is_error`, start and end time |
+| `user_id`, `convo_id`, `event`, extra properties | `raindrop_context(...)` |
+| `properties` | `llm_calls`, `tool_calls`, `tool_errors`, `input_tokens`, `output_tokens`, `duration_ms`, `agent`, `error` |
+
+## Status
+
+Work in progress. Tests run against LlamaIndex's mock function-calling LLM and the real Raindrop SDK's event model in CI.

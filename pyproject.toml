@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "raindrop-llamaindex"
+version = "0.1.0"
+description = "Send LlamaIndex agent and workflow runs to Raindrop: one event per run with tool calls, errors, model and token counts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["llama-index-core>=0.12.30", "raindrop-ai>=2.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/raindrop_llamaindex"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore::DeprecationWarning"]
