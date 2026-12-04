@@ -1,5 +1,7 @@
 # raindrop-llamaindex
 
+Demo page: https://pranavgudise.dev/raindrop-llamaindex/
+
 Send LlamaIndex agent and workflow runs to Raindrop, the monitoring platform for AI agents. One setup call turns every `agent.run(...)` into one Raindrop event with the user's message, the final answer, the model, every tool call (arguments, result, error, timing), token counts, and the agent that answered.
 
 ```python
