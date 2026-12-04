@@ -10,13 +10,13 @@
 <style>
 :root{--card:#f7f7f5;--t1:#2f6f6a;--t2:#c08a2c;--t3:#6a5a9e}
 main{max-width:1240px;margin:0 auto;padding:40px 28px 64px;font-family:var(--sans,system-ui,sans-serif);color:var(--ink,#1a1a1a)}
-.head h1{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:clamp(28px,3.4vw,42px);line-height:1.12;margin:0 0 14px;max-width:22ch}
+.head h1{font-family:var(--serif,Georgia,serif);font-weight:300;font-size:clamp(28px,3.4vw,42px);line-height:1.12;margin:0 0 14px;max-width:22ch}
 .lead{font-size:17px;line-height:1.55;color:var(--ink-2,#444);max-width:68ch;margin:0 0 28px}
-.board{border:1px solid var(--rule,#d9d9d4);border-radius:10px;padding:22px;margin-bottom:40px;background:var(--paper,#fff)}
+.board{border:1px solid var(--rule,#d9d9d4);border-radius:16px;padding:22px;margin-bottom:40px;background:#f7f7f5}
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid var(--rule-soft,#ececE8);padding-bottom:18px;margin-bottom:18px}
 .kpi{padding:0 16px;border-left:1px solid var(--rule-soft,#ecece8)}
 .kpi:first-child{border-left:0;padding-left:0}
-.kpi b{display:block;font-family:var(--serif,Georgia,serif);font-weight:500;font-size:30px;line-height:1.1}
+.kpi b{display:block;font-family:var(--serif,Georgia,serif);font-weight:300;font-size:34px;font-variant-numeric:tabular-nums;line-height:1.1}
 .kpi span{font-size:13px;color:var(--ink-2,#555);line-height:1.35;display:block;margin-top:4px}
 .bar-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .seg{display:inline-flex;border:1px solid var(--rule,#d9d9d4);border-radius:999px;padding:3px}
@@ -29,19 +29,19 @@ main{max-width:1240px;margin:0 auto;padding:40px 28px 64px;font-family:var(--san
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
 .runs{display:flex;flex-direction:column;gap:3px}
 .run{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr) 52px;align-items:center;gap:10px;padding:5px 8px;border-radius:6px;font-size:12px}
-.run:hover{background:var(--card)}
-.run[aria-pressed=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--ink,#1a1a1a)}
+.run:hover{background:var(--paper,#fff)}
+.run[aria-pressed=true]{background:var(--paper,#fff);box-shadow:0 0 0 1.5px var(--ink,#1a1a1a)}
 .run:focus-visible{outline:2px solid var(--green,#2f7d4f)}
 .run .id{font-family:var(--mono,ui-monospace,monospace);color:var(--ink-2,#555)}
 .run .ms{font-family:var(--mono,ui-monospace,monospace);color:var(--ink-2,#555);text-align:right}
-.track{position:relative;height:14px;background:linear-gradient(90deg,var(--rule-soft,#ecece8) 0 0) no-repeat;border-radius:3px}
+.track{position:relative;height:14px}
 .track .dur{position:absolute;left:0;top:6px;height:2px;background:var(--rule,#cfcfca)}
 .track .seg-t{position:absolute;top:0;height:14px;border-radius:2px;min-width:4px}
 .run.dim{opacity:.28}
-.detail{background:var(--card);border-radius:10px;padding:18px 20px;font-size:14px;line-height:1.5;min-width:0}
-.detail h3{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:20px;margin:0 0 4px}
+.detail{background:var(--paper,#fff);border:1px solid var(--rule,#d9d9d4);border-radius:16px;padding:18px 20px;font-size:14px;line-height:1.5;min-width:0}
+.detail h3{font-family:var(--serif,Georgia,serif);font-weight:300;font-size:20px;margin:0 0 4px}
 .detail .meta{font-size:12px;color:var(--ink-2,#555);margin-bottom:12px;font-family:var(--mono,ui-monospace,monospace)}
-.detail .ans{white-space:pre-wrap;background:var(--paper,#fff);border:1px solid var(--rule-soft,#ecece8);border-radius:8px;padding:12px 14px;max-height:220px;overflow:auto;font-size:13.5px}
+.detail .ans{white-space:pre-wrap;background:#f7f7f5;border:1px solid var(--rule-soft,#ecece8);border-radius:8px;padding:12px 14px;max-height:220px;overflow:auto;font-size:13.5px}
 .detail table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
 .detail td,.detail th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--rule-soft,#e4e4df);vertical-align:top}
 .detail th{font-weight:600;color:var(--ink-2,#555)}
@@ -54,13 +54,13 @@ main{max-width:1240px;margin:0 auto;padding:40px 28px 64px;font-family:var(--san
 details summary{cursor:pointer;font-size:13px;color:var(--ink-2,#444)}
 details pre{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;background:var(--paper,#fff);border:1px solid var(--rule-soft,#e4e4df);border-radius:8px;padding:10px;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:48px}
-.layout h2{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:26px;margin:0 0 10px}
+.layout h2{font-family:var(--serif,Georgia,serif);font-weight:300;font-size:26px;margin:0 0 10px}
 .layout section{margin-bottom:44px}
 .layout p{line-height:1.6;max-width:70ch}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.card{background:var(--card);border-radius:10px;padding:16px;font-size:14px;line-height:1.5;border-top:5px solid transparent;border-image:repeating-linear-gradient(135deg,#1a1a1a 0 3px,#f7f7f5 3px 6px) 5 0 0 0}
+.card{background:#f7f7f5;border:1px solid var(--rule,#d9d9d4);border-radius:16px;overflow:hidden;padding:16px;font-size:14px;line-height:1.5;border-top:5px solid transparent;border-image:repeating-linear-gradient(135deg,#1a1a1a 0 3px,#f7f7f5 3px 6px) 5 0 0 0}
 .card.flag{border-image:none;border-top-color:var(--green,#2f7d4f)}
-.card q{display:block;font-family:var(--serif,Georgia,serif);font-size:16px;margin-bottom:8px;quotes:none}
+.card q{display:block;font-family:var(--serif,Georgia,serif);font-weight:300;font-size:17px;margin-bottom:8px;quotes:none}
 .card .what{font-family:var(--mono,ui-monospace,monospace);font-size:12px;color:var(--ink-2,#555);margin-bottom:8px}
 .card button{all:unset;cursor:pointer;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 table.map{width:100%;border-collapse:collapse;font-size:14px}
@@ -69,7 +69,10 @@ table.map th{font-size:13px;color:var(--ink-2,#555);font-weight:600}
 table.map code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
 ul.tests{padding-left:18px;line-height:1.7;margin:0}
 .side{font-size:14px;line-height:1.55}
-.side h4{font-size:13px;font-weight:600;margin:0 0 6px}
+.side h4{font-size:13px;font-weight:500;margin:0 0 6px}
+.side nav a{display:block;padding:5px 0;color:var(--ink-2,#555);text-decoration:none;border-bottom:1px solid var(--rule-soft,#ecece8)}
+.side{position:sticky;top:24px;align-self:start}
+@media (max-width:1000px){.side{position:static}}
 .side > div{border-top:1px solid var(--rule,#d9d9d4);padding:14px 0 18px}
 .side pre{font-family:var(--mono,ui-monospace,monospace);font-size:11.5px;background:var(--card);padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:0}
 .side a.gh{display:inline-block;border:1px solid var(--ink,#1a1a1a);border-radius:999px;padding:6px 14px;text-decoration:none;color:inherit;font-size:13px}
@@ -160,7 +163,8 @@ rd.shutdown()</pre></details>
 </section>
 </div>
 
-<aside class="side">
+<aside class="side" aria-label="About this build">
+<nav aria-label="On this page"><a href="#board">Every run</a><a href="#errors">Tool errors</a><a href="#quiet">What errors miss</a><a href="#carries">What each event carries</a><a href="#setup">Setup</a><a href="#tests">Tests</a></nav>
 <div><h4>Data note</h4><p id="dataNote"></p></div>
 <div><h4>Run it yourself</h4>
 <pre>pip install -e . llama-index-llms-anthropic
@@ -190,7 +194,7 @@ $("kpis").innerHTML = [
   [`${S.events}/${S.runs}`,"runs captured as events"],
   [fmt(S.tool_calls),"tool calls, each with arguments, result and timing"],
   [S.tool_errors,`tool errors, all marked as errors in Raindrop`],
-  [`$${S.cost.toFixed(2)}`,`model cost for all ${S.runs} runs`],
+  [`$${S.cost.toFixed(3)}`,`model cost for all ${S.runs} runs`],
   [S.handler_failures,"runs broken by the connector"]
 ].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
 $("legend").innerHTML = D.tools.map(t=>`<span><i style="background:${TOOLC[t]}"></i>${esc(t)}</span>`).join("")+`<span><i class="sw-err"></i>tool error</span>`;
