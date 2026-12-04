@@ -12,7 +12,7 @@ message, the final answer, the model, every tool call (arguments, result,
 error, timing), token counts, and which agent answered in a multi-agent
 workflow.
 """
-from .handler import RaindropLlamaIndex, instrument, raindrop_context
+from .handler import RaindropLlamaIndex, instrument, raindrop_context, setup_llamaindex
 
-__all__ = ["RaindropLlamaIndex", "instrument", "raindrop_context"]
+__all__ = ["RaindropLlamaIndex", "instrument", "raindrop_context", "setup_llamaindex"]
 __version__ = "0.1.0"

@@ -144,3 +144,28 @@ def test_payload_validates_against_real_sdk(monkeypatch):
     tc = data["ai_data"]["tool_calls"]
     assert [t["status"] for t in tc] == ["ok", "error"]
     assert data["ai_data"]["convo_id"] == "c_9"
+
+
+def test_setup_defaults_and_shutdown():
+    from raindrop_llamaindex import setup_llamaindex
+
+    class C(FakeRaindrop):
+        closed = False
+
+        def shutdown(self):
+            self.closed = True
+
+    client = C()
+    h = setup_llamaindex(client=client, user_id="acct_7", convo_id="thread_1", event="support")
+    try:
+        run(FunctionAgent(tools=TOOLS, llm=scripted([])), "hi")
+        run(FunctionAgent(tools=TOOLS, llm=scripted([])), "hi again", user_id="u_override")
+    finally:
+        h.shutdown()
+        d = get_dispatcher()
+        d.span_handlers.remove(h.span_handler)
+        d.event_handlers.remove(h.event_handler)
+    a, b = client.events
+    assert (a["user_id"], a["convo_id"], a["event"]) == ("acct_7", "thread_1", "support")
+    assert b["user_id"] == "u_override"
+    assert client.closed

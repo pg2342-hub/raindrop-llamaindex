@@ -89,6 +89,7 @@ class RaindropLlamaIndex:
         self.client = client
         self.default_user_id = default_user_id
         self.default_event = default_event
+        self.default_convo_id: str | None = None
         self._runs: dict[str, _Run] = {}
         self._root_of: dict[str, str] = {}
         self._lock = threading.Lock()
@@ -198,11 +199,17 @@ class RaindropLlamaIndex:
             model=run.model,
             input=run.input,
             output=run.output,
-            convo_id=ctx.get("convo_id"),
+            convo_id=ctx.get("convo_id") or self.default_convo_id,
             properties=props,
             timestamp=run.started_at.isoformat(),
             tool_calls=run.tool_calls or None,
         )
+
+    def flush(self) -> Any:
+        return self.client.flush() if hasattr(self.client, "flush") else None
+
+    def shutdown(self) -> Any:
+        return self.client.shutdown() if hasattr(self.client, "shutdown") else None
 
 
 class _SpanHandler(BaseSpanHandler[SimpleSpan]):
@@ -257,4 +264,24 @@ def instrument(client: Any, *, default_user_id: str = "anonymous", default_event
     d = get_dispatcher()
     d.add_span_handler(handler.span_handler)
     d.add_event_handler(handler.event_handler)
+    return handler
+
+
+def setup_llamaindex(api_key: str | None = None, *, user_id: str | None = None, convo_id: str | None = None,
+                     project_id: str | None = None, event: str = "agent_run", client: Any = None) -> RaindropLlamaIndex:
+    """One-call setup in the style of Raindrop's other framework integrations.
+
+    Creates a Raindrop client (write key from ``api_key`` or RAINDROP_WRITE_KEY)
+    unless ``client`` is given, and instruments LlamaIndex. ``user_id`` and
+    ``convo_id`` are defaults; ``raindrop_context`` overrides them per request.
+    Call ``.shutdown()`` on the returned object before the process exits.
+    """
+    if client is None:
+        import os
+
+        from raindrop import Raindrop
+
+        client = Raindrop(api_key=api_key or os.environ["RAINDROP_WRITE_KEY"], project_id=project_id)
+    handler = instrument(client, default_user_id=user_id or "anonymous", default_event=event)
+    handler.default_convo_id = convo_id
     return handler
