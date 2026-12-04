@@ -1,6 +1,6 @@
 # raindrop-llamaindex
 
-Send LlamaIndex agent and workflow runs to Raindrop, the monitoring platform for AI agents. Two lines turn every `agent.run(...)` into one Raindrop event with the user's message, the final answer, the model, every tool call (arguments, result, error, timing), token counts, and the agent that answered.
+Send LlamaIndex agent and workflow runs to Raindrop, the monitoring platform for AI agents. One setup call turns every `agent.run(...)` into one Raindrop event with the user's message, the final answer, the model, every tool call (arguments, result, error, timing), token counts, and the agent that answered.
 
 ```python
 from raindrop_llamaindex import setup_llamaindex, raindrop_context
@@ -15,7 +15,7 @@ rd.shutdown()  # before the process exits
 
 Already have a `raindrop.Raindrop` client? Pass it: `setup_llamaindex(client=rd_client)`, or call `instrument(rd_client)`.
 
-It hooks LlamaIndex's `instrumentation` dispatcher (the API LlamaIndex recommends for observability since 0.10.20), so it works for `FunctionAgent`, `ReActAgent`, `CodeActAgent` and multi-agent `AgentWorkflow` without changing agent code. Tool failures show up as tool errors in Raindrop. A failure inside the handler never breaks the agent.
+It hooks LlamaIndex's `instrumentation` dispatcher (the API LlamaIndex recommends for observability since 0.10.20), so agent runs are captured without changing agent code. The tests cover `FunctionAgent` and multi-agent `AgentWorkflow`; other agent types built on LlamaIndex workflows should work the same way but are not tested yet. Tool failures show up as tool errors in Raindrop. A failure inside the handler never breaks the agent.
 
 ## What each event carries
 

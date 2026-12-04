@@ -136,8 +136,8 @@ ul.tests{padding-left:18px;line-height:1.7;margin:0}
 
 <section id="setup">
 <h2>Setup</h2>
-<p>It hooks LlamaIndex's instrumentation dispatcher, the hook LlamaIndex recommends for observability, so <code>FunctionAgent</code>, <code>ReActAgent</code> and multi-agent <code>AgentWorkflow</code> runs are captured without touching agent code. A failure inside the handler is caught and never breaks the agent.</p>
-<details open><summary>Two lines around an existing agent</summary>
+<p>It hooks LlamaIndex's instrumentation dispatcher, the hook LlamaIndex recommends for observability, so agent runs are captured without touching agent code. The tests cover <code>FunctionAgent</code> and multi-agent <code>AgentWorkflow</code>. A failure inside the handler is caught and never breaks the agent.</p>
+<details open><summary>Setup around an existing agent</summary>
 <pre>from raindrop_llamaindex import setup_llamaindex, raindrop_context
 
 rd = setup_llamaindex()          # reads RAINDROP_WRITE_KEY
@@ -241,9 +241,9 @@ $("errLead").textContent = `Each failed lookup reached Raindrop as a tool call w
 $("errCards").innerHTML = D.errors.map(e=>`<div class="card"><q>${esc(e.input)}</q><div class="what">${esc(e.tool)}: ${esc(e.error)}</div><p style="margin:0 0 10px">${esc(e.note)}</p><button data-i="${e.index}">Open ${esc(e.convo_id)}</button></div>`).join("");
 $("errCards").addEventListener("click",e=>{const b=e.target.closest("button"); if(b){pick(+b.dataset.i); $("board").scrollIntoView({behavior:"smooth"});}});
 const Q = D.quiet;
-$("quietText").innerHTML = Q ? `In <a href="#board" data-i="${Q.index}" id="qlink">${esc(Q.convo_id)}</a> someone asked about <code>${esc(Q.term)}</code>. Every lookup succeeded, so nothing in the run is an error. The agent still noticed the name swaps two letters of a popular package and warned against installing it. Tool status can't see that. A Raindrop signal on the answer text can, which is why the connector sends the full answer and not only the trace.` : "";
+$("quietText").innerHTML = Q ? `In <a href="#board" data-i="${Q.index}" id="qlink">${esc(Q.convo_id)}</a> someone asked about <code>${esc(Q.term)}</code>. Every lookup succeeded, so nothing in the run is an error. The agent still noticed the name swaps two letters of a popular package and warned against installing it. Tool status can't see that. A Raindrop signal on the answer text could, which is why the connector sends the full answer and not only the trace.` : "";
 const ql=$("qlink"); if(ql) ql.addEventListener("click",e=>{e.preventDefault();pick(+ql.dataset.i);$("board").scrollIntoView({behavior:"smooth"});});
-$("dataNote").textContent = `Questions were written for this demo. Every answer comes from live PyPI JSON API and GitHub REST API calls made on ${D.run_date}. Model ${D.model} through LlamaIndex's Anthropic integration, ${fmt(S.input_tokens)} input and ${fmt(S.output_tokens)} output tokens in total. The page is built from runs/demo/events.jsonl, the exact payloads sent to Raindrop.`;
+$("dataNote").textContent = `The questions, user IDs and conversation IDs were written for this demo. The answers are the model's, built from live PyPI JSON API and GitHub REST API calls made on ${D.run_date}. Model ${D.model} through LlamaIndex's Anthropic integration, ${fmt(S.input_tokens)} input and ${fmt(S.output_tokens)} output tokens in total. The page is built from runs/demo/events.jsonl, the exact payloads sent to Raindrop.`;
 renderRuns(); renderDetail();
 </script>
 <!-- demo-chrome --><footer class="demo-foot"><span>A working build by <a href="https://pranavgudise.dev/">Pranav Gudise</a>. Synthetic or public data only.</span><a href="https://github.com/pg2342-hub/raindrop-llamaindex">github.com/pg2342-hub/raindrop-llamaindex</a></footer><!-- /demo-chrome -->
